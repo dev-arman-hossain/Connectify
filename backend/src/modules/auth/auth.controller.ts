@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { User } from "../../models/User";
+import bcrypt from "bcryptjs";
 
 const signupUser = async (req: Request, res: Response) => {
   const { fullName, email, password } = req.body;
@@ -33,6 +34,10 @@ const signupUser = async (req: Request, res: Response) => {
         message: "User already exists",
       });
     }
+    
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
   } catch (error: any) {
     console.log(error.message);
   }
