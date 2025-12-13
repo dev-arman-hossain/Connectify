@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { User } from "../../models/User";
 import bcrypt from "bcryptjs";
+import { generateToken } from "./auth.service";
 
 const signupUser = async (req: Request, res: Response) => {
   const { fullName, email, password } = req.body;
@@ -34,11 +35,32 @@ const signupUser = async (req: Request, res: Response) => {
         message: "User already exists",
       });
     }
-    
+
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const newUser = new User({
+      fullName,
+      email,
+      password: hashedPassword,
+    });
+
+    if (newUser) {
+      generateToken(newUser._id.toString(), res);
+      await newUser.save();
+      res.status(201).json({
+        _id: newUser._id,
+        fullName: newUser.fullName,
+        email: newUser.email,
+        profilePic: newUser.profilePic,
+      });
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid User Data",
+      });
+    }
   } catch (error: any) {
-    console.log(error.message);
+    console.log("Error in signup controller:", error.message);
   }
 };
